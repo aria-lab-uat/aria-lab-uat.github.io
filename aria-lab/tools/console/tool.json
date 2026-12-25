@@ -1,0 +1,17 @@
+{
+ "id": "console",
+ "name": "R console",
+ "page": "index.html",
+ "licence": "webR (MIT; R itself GPL) and CodeMirror 6 (MIT): LICENCES.txt",
+ "site": "site",
+ "facts_in": "r.json",
+ "only_build": [
+  "sources.json",
+  "index",
+  "editor"
+ ],
+ "what": "R itself; the course labs use it too",
+ "databases": [
+  "Hey Aria R console files"
+ ]
+}

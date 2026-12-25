@@ -1,0 +1,38 @@
+{
+"dir": "lib-7692742e4a",
+"size": 8007178,
+"files": {
+"pdf.min.mjs": {
+"b": 481423,
+"h": "246b088f414359637e6403753a1e815caa4bd20e9c645be4b5ef4c89f405aafa"
+},
+"pdf.worker.min.mjs": {
+"b": 1128591,
+"h": "88b29a656ecf0b104c2ef1b620be099c523be2a57f27fbb8a42bdac6b8c9a4c0"
+},
+"jbig2.wasm": {
+"b": 105557,
+"h": "df85117444f0f0150c5c9d0dd8eeab102d705217f838a9f6d46788b6d9b3d681"
+},
+"openjpeg.wasm": {
+"b": 250009,
+"h": "67b8e2b162da472e98cb48d3d32e3e38fff481b9b32ff4818e78bb248af88ab2"
+},
+"tesseract.esm.min.js": {
+"b": 63220,
+"h": "64871d76c75609fd5413b88a8171e2ef40deedd77d5875ba23df104b2d05eb29"
+},
+"tesseract.worker.min.js": {
+"b": 111307,
+"h": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d"
+},
+"tesseract-core-simd-lstm.wasm.js": {
+"b": 3899472,
+"h": "c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38"
+},
+"eng.traineddata.gz": {
+"b": 1967599,
+"h": "d8438d6a4fba7bc3b70a47c00bc36f8f30c5dc6ee313294844a975a6904cbb04"
+}
+}
+}

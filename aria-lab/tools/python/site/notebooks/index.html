@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) Jupyter Development Team.
+  Distributed under the terms of the Modified BSD License.
+--><html>
+<head>
+    <title>Jupyter Notebook - Notebooks</title>
+    <meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><script>(function apart() {
+  const G = globalThis;
+  if (G.ARIA_APART) return;
+  const P = "uat~", BASE = location.origin + "/", SRC = "(" + apart + ")();\n";
+  const own = (k) => typeof k === "string" && k.startsWith(P);
+  const enc = (k) => P + String(k).replace(/a(?=ria)/gi, "$&~"), dec = (k) => k.slice(P.length).replace(/~(?=ria)/gi, "");
+  const on = (C, k, f) => {
+    const p = G[C] && G[C].prototype, was = p && p[k];
+    if (!was) return;
+    p[k] = f(was);
+    if (p[k] === was) throw new Error(C + "." + k);
+  };
+  const get = (o, k) => {
+    const d = Object.getOwnPropertyDescriptor(o, k);
+    return d && d.get;
+  };
+  const swap = (o, k, was, f) => {
+    Object.defineProperty(o, k, { configurable: true, enumerable: true, get: f });
+    if (get(o, k) === was) throw new Error(k);
+  };
+  const stand = (real) => {
+    const names = () => {
+      const L = [];
+      for (let i = 0; i < real.length; i++) {
+        const k = real.key(i);
+        if (own(k)) L.push(dec(k));
+      }
+      return L;
+    };
+    const M = { getItem: (k) => real.getItem(enc(k)), setItem: (k, v) => real.setItem(enc(k), v), removeItem: (k) => real.removeItem(enc(k)), key: (i) => names()[i] ?? null, clear: () => names().forEach((k) => real.removeItem(enc(k))) };
+    const item = (k) => typeof k === "string" ? real.getItem(enc(k)) : null;
+    return new Proxy(Object.create(G.Storage.prototype), {
+      get: (t, k) => typeof k !== "string" ? Reflect.get(t, k) : k === "length" ? names().length : Object.hasOwn(M, k) ? M[k] : item(k) ?? Reflect.get(t, k),
+      set: (t, k, v) => {
+        real.setItem(enc(k), v);
+        return true;
+      },
+      has: (t, k) => item(k) !== null || Reflect.has(t, k),
+      deleteProperty: (t, k) => {
+        real.removeItem(enc(k));
+        return true;
+      },
+      ownKeys: () => names(),
+      defineProperty: (t, k, d) => {
+        real.setItem(enc(k), d.value);
+        return true;
+      },
+      getOwnPropertyDescriptor: (t, k) => {
+        const v = item(k);
+        return v === null ? void 0 : { value: v, writable: true, enumerable: true, configurable: true };
+      }
+    });
+  };
+  const REAL = /* @__PURE__ */ new Map();
+  const setUp = () => {
+    for (const n of ["localStorage", "sessionStorage"]) {
+      const was = get(G, n);
+      if (!was) {
+        if (n in G) throw new Error(n);
+        continue;
+      }
+      swap(G, n, was, () => {
+        const real = was.call(G);
+        if (!real) return real;
+        if (!REAL.has(real)) REAL.set(real, stand(real));
+        return REAL.get(real);
+      });
+    }
+    if (G.StorageEvent) {
+      const p = StorageEvent.prototype, key = get(p, "key"), area = get(p, "storageArea");
+      swap(p, "key", key, function() {
+        const k = key.call(this);
+        return k === null ? null : own(k) ? dec(k) : "live~" + k;
+      });
+      swap(p, "storageArea", area, function() {
+        const a = area.call(this);
+        return REAL.get(a) || a;
+      });
+    }
+    on("IDBFactory", "open", (f) => function(n, ...v) {
+      return f.call(this, enc(n), ...v);
+    });
+    on("IDBFactory", "deleteDatabase", (f) => function(n) {
+      return f.call(this, enc(n));
+    });
+    on("IDBFactory", "databases", (f) => async function() {
+      return (await f.call(this)).filter((d) => own(d.name)).map((d) => ({ name: dec(d.name), version: d.version }));
+    });
+    const all = G.CacheStorage && CacheStorage.prototype.keys;
+    on("CacheStorage", "keys", (f) => async function() {
+      return (await f.call(this)).filter(own).map(dec);
+    });
+    on("CacheStorage", "match", (f) => async function(q, o) {
+      if (o && o.cacheName !== void 0) return f.call(this, q, { ...o, cacheName: enc(o.cacheName) });
+      for (const n of (await all.call(this)).filter(own)) {
+        const r = await f.call(this, q, { ...o, cacheName: n });
+        if (r) return r;
+      }
+    });
+    for (const k of ["open", "has", "delete"]) on("CacheStorage", k, (f) => function(n) {
+      return f.call(this, enc(n));
+    });
+    on("StorageManager", "getDirectory", (f) => async function() {
+      return (await f.call(this)).getDirectoryHandle("uat", { create: true });
+    });
+    on("LockManager", "request", (f) => function(n, ...a) {
+      return f.call(this, enc(n), ...a);
+    });
+    if (G.BroadcastChannel) {
+      const B = G.BroadcastChannel;
+      G.BroadcastChannel = class extends B {
+        constructor(n) {
+          super(enc(n));
+        }
+        get name() {
+          return dec(super.name);
+        }
+      };
+      if (G.BroadcastChannel === B) throw new Error("BroadcastChannel");
+    }
+    on("ServiceWorkerContainer", "getRegistrations", (f) => async function() {
+      return (await f.call(this)).filter((r) => r.scope.startsWith(BASE));
+    });
+    on("ServiceWorkerContainer", "register", (f) => function(u, o) {
+      const at = new URL(o && o.scope || new URL("./", new URL(u, document.baseURI)), document.baseURI).href;
+      return at.startsWith(BASE) ? f.call(this, u, o) : Promise.reject(new Error("outside UAT: " + at));
+    });
+    if (G.ServiceWorkerContainer && navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => {
+      const s = e.source && e.source.scriptURL;
+      if (s && !s.startsWith(BASE)) e.stopImmediatePropagation();
+    }, true);
+    on("Clients", "matchAll", (f) => async function(o) {
+      return (await f.call(this, o)).filter((c) => c.url.startsWith(BASE));
+    });
+    const first = (u) => {
+      const x = new XMLHttpRequest();
+      x.open("GET", u, false);
+      x.send();
+      return URL.createObjectURL(new Blob([/^\s*["']use strict/.test(x.responseText) ? '"use strict";' : "", SRC, x.responseText], { type: "text/javascript" }));
+    };
+    if (G.document && G.Worker) {
+      const W = G.Worker;
+      G.Worker = class extends W {
+        constructor(u, o) {
+          super(String(u).startsWith("blob:") ? first(String(u)) : u, o);
+        }
+      };
+      if (G.Worker === W) throw new Error("Worker");
+    }
+  };
+  try {
+    setUp();
+    G.ARIA_APART = P;
+  } catch (e) {
+    if (G.document) document.write(`<meta name="viewport" content="width=device-width"><p style="font:18px/1.5 system-ui;margin:12vh 24px">Hey Aria UAT can't open in this browser, because it could not keep its saved work apart from the live app's. Please use the newest Chrome, Edge or Safari.<\/p><plaintext hidden>`);
+    throw e;
+  }
+})();
+</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="Description" content="WASM powered Jupyter running in the browser.">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link id="jupyter-lite-main" rel="preload" href="../build/notebooks/bundle.js?_=9f7a204" main="index" as="script">
+    <script id="jupyter-config-data" type="application/json" data-jupyter-lite-root="..">
+      {}
+    </script>
+    <script>
+      (async function () {
+        const { pathname, origin, search, hash } = window.location;
+        if (pathname.match(/(index.html|\/?)$/) == null) {
+          window.location.href = `${origin}${pathname}/${search}${hash}`;
+          return;
+        }
+        await import(
+          '../config-utils.js?_=9f7a204'
+        );
+      }.call(this));
+    </script>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        transition: background-color 0.3s ease;
+      }
+
+      body {
+        background-color: #fff;
+        color: #000;
+      }
+
+      body.jp-mod-dark {
+        background-color: #111;
+        color: #fff;
+      }
+
+      /*
+       * Loading indicator that mirrors JupyterLab's splash screen visual
+       * design for a clean transition. The SVG, orbit dimensions, planet
+       * sizes, and planet colors below are adapted from:
+       * https://github.com/jupyterlab/jupyterlab/blob/main/packages/apputils-extension/style/splash.css
+       */
+
+      #jupyterlite-loading-indicator {
+        z-index: 1000;
+        position: fixed;
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity 0.5s ease-out;
+        display: none;
+        background-color: white;
+      }
+
+      body.jp-mod-dark #jupyterlite-loading-indicator {
+        background-color: #212121;
+      }
+
+      #jupyterlite-loading-indicator.hidden {
+        animation: jupyterlite-fade-out 0.5s ease-out forwards;
+        pointer-events: none;
+      }
+
+      #jupyterlite-loading-indicator:not(.hidden) {
+        opacity: 1;
+        display: block;
+      }
+
+      #jupyterlite-galaxy {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+
+      #jupyterlite-main-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+      }
+
+      #jupyterlite-main-logo svg {
+        width: 100px;
+        height: auto;
+      }
+
+      .jupyterlite-moon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        border-radius: 50%;
+      }
+
+      #jupyterlite-moon1 {
+        width: 200px;
+        height: 140px;
+        margin-top: -53px;
+        margin-left: -54px;
+        animation: jupyterlite-orbit 2s linear infinite;
+      }
+
+      #jupyterlite-moon2 {
+        width: 132px;
+        height: 180px;
+        margin-top: -66px;
+        margin-left: -85px;
+        animation: jupyterlite-orbit 2.5s linear infinite reverse;
+      }
+
+      #jupyterlite-moon3 {
+        width: 220px;
+        height: 166px;
+        margin-top: -96px;
+        margin-left: -50px;
+        animation: jupyterlite-orbit 3s linear infinite;
+      }
+
+      .jupyterlite-planet {
+        border-radius: 50%;
+      }
+
+      #jupyterlite-moon1 .jupyterlite-planet {
+        width: 12px;
+        height: 12px;
+      }
+
+      #jupyterlite-moon2 .jupyterlite-planet {
+        width: 16px;
+        height: 16px;
+        float: right;
+      }
+
+      #jupyterlite-moon3 .jupyterlite-planet {
+        width: 20px;
+        height: 20px;
+      }
+
+      /* Light theme planet colors */
+      #jupyterlite-moon1 .jupyterlite-planet {
+        background-color: #6f7070;
+      }
+
+      #jupyterlite-moon2 .jupyterlite-planet {
+        background-color: #767677;
+      }
+
+      #jupyterlite-moon3 .jupyterlite-planet {
+        background-color: #989798;
+      }
+
+      /* Dark theme planet colors */
+      body.jp-mod-dark #jupyterlite-moon1 .jupyterlite-planet,
+      body.jp-mod-dark #jupyterlite-moon2 .jupyterlite-planet,
+      body.jp-mod-dark #jupyterlite-moon3 .jupyterlite-planet {
+        background-color: white;
+      }
+
+      @keyframes jupyterlite-orbit {
+        0%   { transform: rotateZ(0deg); }
+        100% { transform: rotateZ(-720deg); }
+      }
+
+      @keyframes jupyterlite-fade-out {
+        0%   { opacity: 1; }
+        100% { opacity: 0; }
+      }
+
+      .jupyterlite-loading-indicator-text {
+        position: absolute;
+        bottom: 20%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        color: #616161;
+      }
+
+      body.jp-mod-dark .jupyterlite-loading-indicator-text {
+        color: #bdbdbd;
+      }
+    </style>
+  </head>
+  <body class="jp-ThemedContainer" data-notebook="notebooks">
+    <div id="jupyterlite-loading-indicator" class="hidden">
+      <div id="jupyterlite-galaxy">
+        <div id="jupyterlite-main-logo">
+          <!-- Jupyter planet logo from @jupyterlab/ui-components jupyter-favicon.svg -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="152" height="165" viewBox="0 0 152 165">
+            <path fill="#F37726" class="jp-jupyter-icon-color" d="M76.021 140.163c-32.64 0-61.145-11.927-75.942-29.58 5.51 15.84 15.781 29.567 29.39 39.278a80.17 80.17 0 0 0 46.57 14.929 80.17 80.17 0 0 0 46.57-14.929c13.61-9.711 23.88-23.437 29.391-39.278-14.833 17.653-43.338 29.58-75.979 29.58m-.005-114.832c32.64 0 61.146 11.927 75.943 29.58a80.9 80.9 0 0 0-29.391-39.278A80.16 80.16 0 0 0 75.998.705a80.16 80.16 0 0 0-46.57 14.928A80.9 80.9 0 0 0 .038 54.912c14.832-17.617 43.338-29.58 75.978-29.58" />
+          </svg>
+        </div>
+        <div id="jupyterlite-moon1" class="jupyterlite-moon">
+          <div class="jupyterlite-planet"></div>
+        </div>
+        <div id="jupyterlite-moon2" class="jupyterlite-moon">
+          <div class="jupyterlite-planet"></div>
+        </div>
+        <div id="jupyterlite-moon3" class="jupyterlite-moon">
+          <div class="jupyterlite-planet"></div>
+        </div>
+      </div>
+      <div class="jupyterlite-loading-indicator-text">Loading JupyterLite...</div>
+    </div>
+    <noscript>
+      <div style="text-align: center; padding: 20px;">
+          JupyterLite requires JavaScript to be enabled in your browser.
+      </div>
+    </noscript>
+  
+
+</body></html>

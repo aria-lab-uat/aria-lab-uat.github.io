@@ -1,0 +1,10 @@
+The R console is made of other people's open-source work, unchanged, and a page of our own:
+
+webR 0.6.0, R compiled to run in a browser (MIT)             https://github.com/r-wasm/webr           LICENSE-webR.txt
+R 4.6.0, inside webR (GPL; source code at webR's address)    https://www.r-project.org                LICENSE-R.txt
+CodeMirror 6, the code editor (MIT)                          https://codemirror.net                   LICENSE-CodeMirror.txt
+
+For course labs only (the pages of Quarto Live ask for them): base64enc, digest, evaluate, fastmap, highr, htmltools, knitr, rlang, xfun and
+yaml, built for webR by https://repo.r-wasm.org. Each package names its licence (GPL, MIT or BSD) in its own DESCRIPTION file (site/webr-repo/).
+
+A package that a student adds comes from https://repo.r-wasm.org to that student's device. It is not part of Hey Aria and has its own licence.

@@ -1,1 +1,14 @@
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Hey Aria UAT</title><script>location.replace("aria-lab/index.html" + location.search + location.hash)</script></head><body><a href="aria-lab/index.html">Open Hey Aria UAT</a></body></html>
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Hey Aria UAT has moved</title>
+<style>body{font:18px/1.55 system-ui,sans-serif;max-width:32em;margin:0 auto;padding:10vh 22px;color:#181C62}h1{font-size:26px;line-height:1.25}a.b,button{display:inline-block;font:inherit;font-weight:600;border-radius:10px;padding:12px 20px;border:0;background:#6F52C8;color:#fff;text-decoration:none}button{background:#fff;color:#181C62;border:1px solid #181C62;font-weight:400}hr{border:0;border-top:1px solid #ccc;margin:28px 0}</style></head>
+<body><h1>Hey Aria UAT has moved</h1><p>Her new address is <b style="white-space:nowrap">hey-aria-uat.github.io</b></p><p><a class="b" id="go" target="_blank" rel="noopener">Open the new home</a></p>
+<p>Install her again from there, then remove this old icon. Add your course files again too: what you added here does not move by itself.</p><hr><p><button id="clear">Clear the old copy from this device</button></p><p id="done" role="status"></p>
+<script>
+const to = "https://hey-aria-uat.github.io/" + location.hash, $ = (i) => document.getElementById(i), off = async () => { try { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {} };
+$("go").href = to;
+$("clear").onclick = async () => { if (!confirm("Clear the old copy, with the courses, notes and events you added to it?")) return; await off();
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+  try { for (const d of await indexedDB.databases()) indexedDB.deleteDatabase(d.name); } catch (e) {}
+  try { const r = await navigator.storage.getDirectory(); for await (const n of r.keys()) await r.removeEntry(n, {recursive: true}); } catch (e) {}
+  try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} $("done").textContent = "Cleared."; };
+off().then(() => { if (!matchMedia("(display-mode: standalone)").matches && !navigator.standalone && location.search !== "?stay") location.replace(to); });
+</script></body></html>
